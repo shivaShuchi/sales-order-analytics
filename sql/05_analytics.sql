@@ -67,90 +67,67 @@ having sum(total_amount) > 50000;
 
 
 -- Calculate monthly revenue
-select 
-    extract(month from order_date) as month,
-    sum(total_amount) as monthly_revenue
+select extract(year from order_date) as year, 
+extract(month from order_date) as month, 
+sum(total_amount) as monthly_revenue
 from orders
-group by extract(month from order_date)
-order by month;
-
+where status = 'COMPLETED'
+group by year, month
+order by year, month;
 
 -- Find top-selling products by quantity
-select 
-    p.product_name,
-    sum(oi.quantity) as total_quantity_sold
-from order_items oi
-inner join products p
-on oi.product_id = p.product_id
-group by p.product_name
-order by total_quantity_sold desc;
-
+select product_name, sum(quantity) as quantity_sold
+from products as p
+inner join order_items as oi
+on p.product_id = oi.product_id
+group by product_name
+order by quantity_sold desc;
 
 -- Find top products by revenue
-select 
-    p.product_name,
-    sum(oi.quantity * oi.unit_price) as revenue
-from order_items oi
-inner join products p
-on oi.product_id = p.product_id
-group by p.product_name
+select product_name, sum(quantity * unit_price) as revenue
+from products as p
+inner join order_items as oi
+on p.product_id = oi.product_id
+group by product_name
 order by revenue desc;
 
-
 -- Find top customers by revenue
-select 
-    c.name,
-    sum(o.total_amount) as total_revenue
-from customers c
-inner join orders o
+select name, sum(total_amount) as revenue
+from customers as c
+inner join orders as o
 on c.customer_id = o.customer_id
-group by c.name
-order by total_revenue desc;
-
+group by name
+order by revenue desc;
 
 -- Find customers with more than one order
-select 
-    c.name,
-    count(o.order_id) as total_orders
-from customers c
-inner join orders o
+select name, count(order_id) as no_of_orders
+from customers as c
+inner join orders as o
 on c.customer_id = o.customer_id
-group by c.name
-having count(o.order_id) > 1;
-
+group by name
+having count(order_id) > 1
+order by no_of_orders desc;
 
 -- Calculate revenue by product category and order status
-select 
-    p.category,
-    o.status,
-    sum(oi.quantity * oi.unit_price) as revenue
-from orders o
-inner join order_items oi
-on o.order_id = oi.order_id
-inner join products p
-on oi.product_id = p.product_id
-group by p.category, o.status;
-
+select category, status, sum(quantity * unit_price) as revenue
+from products as p
+inner join order_items as oi
+on p.product_id = oi.product_id
+inner join orders as o
+on oi.order_id = o.order_id
+group by category, status;
 
 -- Calculate average product price by category
-select 
-    category,
-    avg(price) as average_price
+select category, avg(price) as avg_price
 from products
 group by category;
 
-
 -- Find products with low stock
-select 
-    product_name,
-    category,
-    stock
+select product_name, category, stock
 from products
 where stock < 30;
 
-
 -- Calculate revenue from completed orders
-select 
-    sum(total_amount) as completed_revenue
+select sum(total_amount) as revenue
 from orders
 where status = 'COMPLETED';
