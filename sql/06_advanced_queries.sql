@@ -1,26 +1,63 @@
  -- SUBQUERY
 -- Find orders above the average order value
-select *
+select order_id, total_amount
 from orders
-where total_amount > (
-    select avg(total_amount)
-    from orders
+where total_amount >
+(
+select avg(total_amount)
+from orders
+);
+
+-- Find customers who have placed at least one order
+select name 
+from customers
+where customer_id in 
+(
+select customer_id 
+from orders
+);
+
+-- Find products priced above the average product price
+select product_name, price
+from products
+where price >
+(
+select avg(price) 
+from products
 );
 
 
 -- CTE
 -- Calculate total revenue for each customer
-with customer_revenue as (
-    select 
-        c.name,
-        sum(o.total_amount) as total_revenue
-    from customers c
-    inner join orders o
-    on c.customer_id = o.customer_id
-    group by c.name
+with customer_revenue as 
+(
+select c.customer_id, name, sum(total_amount) as total_revenue
+from customers c
+inner join orders o
+on c.customer_id = o.customer_id
+group by c.customer_id, name
 )
 select *
 from customer_revenue;
+
+-- Find customers with total revenue above 50000
+select *
+from customer_revenue
+where total_revenue > 50000;
+
+-- Calculate completed-order revenue for each month
+with monthly_revenue as
+(
+select extract(year from order_date) as year,
+extract(month from order_date) as month,
+sum(total_amount) as revenue
+from orders
+where status = 'COMPLETED'
+group by year, month
+order by year, month
+)
+select * 
+from monthly_revenue;
 
 
 -- CASE EXPRESSION
